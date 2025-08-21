@@ -55,12 +55,43 @@ const Index = () => {
     });
   };
 
-  const downloadWallpaper = (id: number) => {
-    toast({
-      title: "Downloading wallpaper...",
-      description: "Your download will start shortly",
-    });
-    // In a real app, this would trigger the actual download
+  const downloadWallpaper = async (url: string, title: string) => {
+    try {
+      toast({
+        title: "Downloading...",
+        description: "Preparing your wallpaper download",
+      });
+      
+      // Fetch the image
+      const response = await fetch(url);
+      const blob = await response.blob();
+      
+      // Create download link
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = `${title.replace(/\s+/g, '_')}.jpg`;
+      
+      // Trigger download
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      // Clean up
+      window.URL.revokeObjectURL(downloadUrl);
+      
+      toast({
+        title: "Download complete!",
+        description: "Your wallpaper has been downloaded",
+      });
+    } catch (error) {
+      toast({
+        title: "Download failed",
+        description: "There was an error downloading the wallpaper",
+        variant: "destructive",
+      });
+      console.error("Download error:", error);
+    }
   };
 
   return (
@@ -158,7 +189,7 @@ const Index = () => {
                       size="sm" 
                       variant="secondary" 
                       className="rounded-full h-8 px-3 text-xs"
-                      onClick={() => downloadWallpaper(wallpaper.id)}
+                      onClick={() => downloadWallpaper(wallpaper.url, wallpaper.title)}
                     >
                       <Download className="h-3 w-3 mr-1" />
                       Download
@@ -209,7 +240,7 @@ const Index = () => {
                   <Button
                     size="icon"
                     variant="ghost"
-                    onClick={() => downloadWallpaper(wallpaper.id)}
+                    onClick={() => downloadWallpaper(wallpaper.url, wallpaper.title)}
                   >
                     <Download className="h-5 w-5" />
                   </Button>
